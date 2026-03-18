@@ -1,21 +1,36 @@
 #!/usr/bin/env nextflow
 
-/*
- * Use echo to print 'Hello World!' to a file
- */
 process sayHello {
+    input: val greeting
 
-    output:
-        path 'output.txt'
+    output: path "${greeting}_output.txt"
 
     script:
     """
-    echo 'Hello World!' > output.txt
+    echo '${greeting}' > '${greeting}_output.txt'
+
     """
 }
 
-workflow {
+workflow{
 
-    // emit a greeting
-    sayHello()
+    main:
+    greetings_array = ['Pascal', 'Daniel', 'Joshua']
+    greeting_ch = channel.of(greetings_array)
+        //.view { greeting -> 'Before Flatten: $greeting' }
+        .flatten()
+        //.view { greeting -> 'After Flatten: $greeting' }
+    sayHello(greeting_ch)
+
+    publish:
+    first_output = sayHello.out
+}
+
+
+output{
+
+    first_output{
+        path 'hello_pascal'
+        mode 'copy'
+    }
 }
